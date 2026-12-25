@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Mihika TV",
+    "slug": "mihika-tv",
+    "version": "0.3.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.mihikatv.app",
+      "versionCode": 3,
+      "permissions": ["INTERNET"]
+    },
+    "plugins": ["expo-video"]
+  }
+}
