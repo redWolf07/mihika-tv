@@ -59,13 +59,21 @@ async function loadCategory(category: string): Promise<Clip[]> {
     origin: "*"
   });
 
-  const response = await fetch(`${API}?${params.toString()}`);
-
-  if (!response.ok) {
-    throw new Error(`Wikimedia HTTP error: ${response.status}`);
+  const response = await fetch(`${API}?${params.toString()}`, {
+  headers: {
+    "Api-User-Agent": "MihikaTV/0.4 (Android video app; contact: YOUR_EMAIL)",
+    "Accept": "application/json"
   }
+});
 
-  const json = await response.json();
+if (!response.ok) {
+  const details = await response.text();
+  throw new Error(
+    `Wikimedia HTTP ${response.status}: ${details.slice(0, 400)}`
+  );
+}
+
+const json = await response.json();
 
   if (json.error) {
     throw new Error(json.error.info || json.error.code);
