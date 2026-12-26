@@ -46,7 +46,9 @@ async function loadCategory(category: string): Promise<Clip[]> {
     headers: { "Api-User-Agent": "MihikaTV/0.3 (personal family video app)" }
   });
   if (!response.ok) throw new Error(`Wikimedia request failed: ${response.status}`);
-  const json = await response.json();
+  if (json.error) {
+  throw new Error(json.error.info || json.error.code);
+}
   const pages = Object.values(json.query?.pages || {}) as any[];
   return pages.flatMap(page => {
     const info = page.imageinfo?.[0];
@@ -124,8 +126,25 @@ export default function App() {
     setMessage("Finding freely licensed videos…");
     try {
       // Fetch a few independent Commons categories; de-duplicate by file page ID.
-      const batches = await Promise.all(CATEGORIES.map(c => loadCategory(c.category).catch(() => [])));
-      const merged = Array.from(new Map(batches.flat().map(x => [x.id, x])).values());
+      const results = await Promise.allSettled(
+  CATEGORIES.map(c => loadCategory(c.category))
+);
+
+const errors = results
+  .filter((r): r is PromiseRejectedResult => r.status === "rejected")
+  .map(r => String(r.reason));
+
+const batches = results
+  .filter((r): r is PromiseFulfilledResult<Clip[]> => r.status === "fulfilled")
+  .map(r => r.value);
+
+const merged = Array.from(
+  new Map(batches.flat().map(x => [x.id, x])).values()
+);
+
+if (!merged.length && errors.length) {
+  throw new Error(errors.join(" | "));
+}
       if (!merged.length) setMessage("No suitable licensed video clips were found in these categories yet.");
       else {
         // Shuffle to avoid presenting every category in one block.
