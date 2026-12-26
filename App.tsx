@@ -61,7 +61,7 @@ async function loadCategory(category: string): Promise<Clip[]> {
 
   const response = await fetch(`${API}?${params.toString()}`, {
   headers: {
-    "Api-User-Agent": "MihikaTV/0.4 (Android video app; contact: YOUR_EMAIL)",
+    "Api-User-Agent": "MihikaTV/0.4 (Android video app; contact: satyakighosh07@gmail.com)",
     "Accept": "application/json"
   }
 });
